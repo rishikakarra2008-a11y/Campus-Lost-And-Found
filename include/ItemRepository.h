@@ -8,7 +8,7 @@
 #include <vector>
 
 
-class itemrepository {
+class ItemRepository {
 public:
     struct LoadReport {
         std::size_t recordLines;  
@@ -27,7 +27,7 @@ private:
     void logRejected(const std::string& line) const;
 
 public:
-    explicit itemrepository(const std::string& dataFile);
+    explicit ItemRepository(const std::string& dataFile);
 
        const std::string& getPath() const;
 

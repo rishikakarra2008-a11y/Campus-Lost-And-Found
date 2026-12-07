@@ -25,14 +25,14 @@ private:
     struct Profile {
         int id;
         int slot;
-        Itemtype type;
+        ItemType type;
         bool open;
         int day;
         std::vector<std::string> nameTokens, categoryTokens, descriptionTokens, locationTokens;
         std::vector<std::string> indexTokens; 
         std::vector<std::string> colours;
         std::string locationKey;
-        Profile() : id(0), slot(-1), type(Itemtype::Lost), open(true), day(0) {}
+        Profile() : id(0), slot(-1), type(ItemType::Lost), open(true), day(0) {}
     };
 
     

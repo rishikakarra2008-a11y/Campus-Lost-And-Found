@@ -11,11 +11,11 @@ const char* const HEADER = "#CampusFind data v2";
 const char* const TAG = "R2";
 }
 
-itemrepository::itemrepository(const std::string& dataFile) : p(dataFile) {}
+ItemRepository::ItemRepository(const std::string& dataFile) : p(dataFile) {}
 
-const std::string& itemrepository::getPath() const { return p; }
+const std::string& ItemRepository::getPath() const { return p; }
 
-std::string itemrepository::formatRecord(const Item& it) {
+std::string ItemRepository::formatRecord(const Item& it) {
     std::ostringstream out;
     out << TAG << '|' << it.getId() << '|'
         << Item::typeToString(it.getType()) << '|'
@@ -33,14 +33,14 @@ std::string itemrepository::formatRecord(const Item& it) {
         return out.str();
 }
 
-bool itemrepository::parseRecord(const std::string& line, Item& item, bool& legacy) const {
+bool ItemRepository::parseRecord(const std::string& line, Item& item, bool& legacy) const {
       legacy = false;
     const std::vector<std::string> f = Utils::split(line, '|');
 
     if (f.size() == 13 && f[0] == TAG) {
         int id = 0, linked = 0;
-        Itemtype t;
-          Itemstatus s;
+        ItemType t;
+          ItemStatus s;
         std::string date;
         if (!Utils::parseInt(f[1], id) || id <= 0) {
             return false;
@@ -66,8 +66,8 @@ bool itemrepository::parseRecord(const std::string& line, Item& item, bool& lega
     if (f.size() == 8) {
         int id = 0;
         
-        Itemtype t;
-          Itemstatus s;
+        ItemType t;
+          ItemStatus s;
         std::string date;
         if (!Utils::parseInt(f[0], id) || id <= 0){
             return false;
@@ -88,7 +88,7 @@ bool itemrepository::parseRecord(const std::string& line, Item& item, bool& lega
     return false;
 }
 
-bool itemrepository::fileIsEmptyOrMissing() const {
+bool ItemRepository::fileIsEmptyOrMissing() const {
     std::ifstream in(p.c_str(), std::ios::binary);
     if (!in.is_open()){
         return true;
@@ -97,12 +97,12 @@ bool itemrepository::fileIsEmptyOrMissing() const {
     return in.peek() == std::ifstream::traits_type::eof();
 }
 
-void itemrepository::logRejected(const std::string& line) const {
+void ItemRepository::logRejected(const std::string& line) const {
     std::ofstream out((p + ".rejected").c_str(), std::ios::app);
     if (out.is_open()) out << line << '\n';
 }
 
-std::vector<Item> itemrepository::loadAll(LoadReport& report) const {
+std::vector<Item> ItemRepository::loadAll(LoadReport& report) const {
     report = LoadReport();
     std::vector<Item> it;
     std::ifstream in(p.c_str());
@@ -144,7 +144,7 @@ std::vector<Item> itemrepository::loadAll(LoadReport& report) const {
     return it;
 }
 
-bool itemrepository::append(const std::vector<Item>& records, std::string& error) const {
+bool ItemRepository::append(const std::vector<Item>& records, std::string& error) const {
     if (records.empty()) return true;
     const bool n = fileIsEmptyOrMissing();
 
@@ -172,7 +172,7 @@ bool itemrepository::append(const std::vector<Item>& records, std::string& error
     return true;
 }
 
-bool itemrepository::compact(const std::vector<Item>& items, std::string& error) const {
+bool ItemRepository::compact(const std::vector<Item>& items, std::string& error) const {
     const std::string tmp = p + ".tmp";
        const std::string bak = p + ".bak";
     {
@@ -208,6 +208,6 @@ bool itemrepository::compact(const std::vector<Item>& items, std::string& error)
     return true;
 }
 
-bool itemrepository::shouldCompact(const LoadReport& report) {
+bool ItemRepository::shouldCompact(const LoadReport& report) {
        return report.recordLines > 2 * report.liveRecords + 1000;
 }

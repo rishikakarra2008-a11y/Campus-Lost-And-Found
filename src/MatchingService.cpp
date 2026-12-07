@@ -261,7 +261,7 @@ double MatchingService::scorePair(const Profile& lost, const Profile& found, std
 void MatchingService::addPostings(const Profile& p) {
     if (!p.open) return;
     std::unordered_map<std::string, std::vector<int> >& postings =
-        (p.type == Itemtype::Lost) ? lostPostings : foundPostings;
+        (p.type == ItemType::Lost) ? lostPostings : foundPostings;
     for (std::size_t i = 0; i < p.indexTokens.size(); ++i) {
         postings[p.indexTokens[i]].push_back(p.slot);
     }
@@ -270,21 +270,9 @@ void MatchingService::addPostings(const Profile& p) {
 void MatchingService::removePostings(const Profile& p) {
     if (!p.open) return;
     std::unordered_map<std::string, std::vector<int> >& postings =
-        (p.type == Itemtype::Lost) ? lostPostings : foundPostings;
+        (p.type == ItemType::Lost) ? lostPostings : foundPostings;
     for (std::size_t i = 0; i < p.indexTokens.size(); ++i) {
         postings[p.indexTokens[i]].push_back(p.slot);
-    }
-}
-
-void MatchingService::removePostings(const Profile& p) {
-    if (!p.open) {
-        return;
-    }
-    std::unordered_map<std::string, std::vector<int> >& postings =
-        (p.type == Itemtype::Lost) ? lostPostings : foundPostings;
-
-      for (std::size_t i = 0; i < p.indexTokens.size(); ++i) {
-           postings[p.indexTokens[i]].push_back(p.slot);
     }
 }
 
@@ -332,7 +320,7 @@ bool moreRelevant(const Candidate& a, const Candidate& b) {
 
 std::vector<int> MatchingService::candidatesFor(const Profile& p, std::size_t maxCandidates) const {
     const std::unordered_map<std::string, std::vector<int> >& postings =
-        (p.type == Itemtype::Lost) ? foundPostings : lostPostings;
+        (p.type == ItemType::Lost) ? foundPostings : lostPostings;
 
     if (scratchCount.size() < profiles.size()) {
         scratchCount.resize(profiles.size(), 0);
@@ -360,9 +348,9 @@ std::vector<int> MatchingService::candidatesFor(const Profile& p, std::size_t ma
             if (scratchCount[s] == 0) {
                 int gap = 0;
                 if (p.day != Utils::INVALID_DAY && other.day != Utils::INVALID_DAY) {
-                    const int lostDay = (p.type == Itemtype::Lost) ? p.day : other.day;
+                    const int lostDay = (p.type == ItemType::Lost) ? p.day : other.day;
                     
-                    const int foundDay = (p.type == Itemtype::Lost) ? other.day : p.day;
+                    const int foundDay = (p.type == ItemType::Lost) ? other.day : p.day;
                     gap = foundDay - lostDay;
                     if (gap < -DATE_WINDOW_BEFORE || gap > DATE_WINDOW_AFTER) {
                          scratchCount[s] = -1; touched.push_back(s); 
@@ -412,7 +400,7 @@ std::vector<MatchResult> MatchingService::matchesForProfile(const Profile& p, do
                                                            std::size_t limit, std::size_t maxCandidates) const {
     std::vector<MatchResult> res;
     const std::vector<int> candidates =candidatesFor(p, maxCandidates);
-    const bool pIsLost = p.type == Itemtype::Lost;
+    const bool pIsLost = p.type == ItemType::Lost;
     for (std::size_t i = 0; i < candidates.size(); ++i) {
         const Profile& other =profiles[static_cast<std::size_t>(candidates[i])];
         const Profile& lost = pIsLost ? p : other;
@@ -448,7 +436,7 @@ std::vector<MatchResult> MatchingService::findAllMatches(double minScore, std::s
     if (truncated) *truncated = false;
     for (std::size_t s = profiles.size(); s-- > 0;) {          
         const Profile& p = profiles[s];
-        if (p.type != Itemtype::Lost || !p.open) continue;
+        if (p.type != ItemType::Lost || !p.open) continue;
         if (scanned >= maxLostScanned) { if (truncated) *truncated = true; break; }
         ++scanned;
         std::vector<MatchResult> mine = matchesForProfile(p, minScore, MAX_PER_LOST_IN_ALL, MAX_CANDIDATES_ALL);

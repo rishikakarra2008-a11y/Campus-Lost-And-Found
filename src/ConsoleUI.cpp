@@ -13,16 +13,16 @@ const std::size_t PAGE_SIZE = 10;
 
 ConsoleUI::ConsoleUI(ItemManager& itemManager) : manager(itemManager) {}
 
-std::string ConsoleUI::readline(const std::string& prompt) {
+std::string ConsoleUI::readLine(const std::string& prompt) {
     std::cout << prompt << std::flush;
     std::string line;
     if (!std::getline(std::cin, line)) throw InputClosed();
     return line;
 }
 
-std::string ConsoleUI::readtext(const std::string& prompt, std::size_t maxLength, bool allowEmpty) {
+std::string ConsoleUI::readText(const std::string& prompt, std::size_t maxLength, bool allowEmpty) {
     while (true) {
-        const std::string value = Utils::sanitizeInput(readline(prompt));
+        const std::string value = Utils::sanitizeInput(readLine(prompt));
         if (value.empty() && allowEmpty) return value;
         if (value.empty()) { std::cout << "  This field cannot be empty.\n"; continue; }
         if (value.size() > maxLength) {
@@ -33,9 +33,9 @@ std::string ConsoleUI::readtext(const std::string& prompt, std::size_t maxLength
     }
 }
 
-std::string ConsoleUI::readdate(const std::string& prompt, const std::string& currentIso) {
+std::string ConsoleUI::readDate(const std::string& prompt, const std::string& currentIso) {
     while (true) {
-        const std::string raw = Utils::trim(readline(prompt));
+        const std::string raw = Utils::trim(readLine(prompt));
         if (raw.empty()) return currentIso.empty() ? Utils::today() : currentIso;
         std::string iso;
         if (!Utils::parseDate(raw, iso)) { std::cout << "  Invalid date. Example: 2026-10-20 or 20-10-2026.\n"; continue; }
@@ -44,17 +44,17 @@ std::string ConsoleUI::readdate(const std::string& prompt, const std::string& cu
     }
 }
 
-int ConsoleUI::readint(const std::string& prompt, int minimum, int maximum) {
+int ConsoleUI::readInt(const std::string& prompt, int minimum, int maximum) {
     while (true) {
         int value = 0;
-        if (Utils::parseInt(readline(prompt), value) && value >= minimum && value <= maximum) return value;
+        if (Utils::parseInt(readLine(prompt), value) && value >= minimum && value <= maximum) return value;
         std::cout << "  Enter a whole number from " << minimum << " to " << maximum << ".\n";
     }
 }
 
 bool ConsoleUI::confirm(const std::string& prompt) {
     while (true) {
-        const std::string answer = Utils::toLower(Utils::trim(readline(prompt + " (y/n): ")));
+        const std::string answer = Utils::toLower(Utils::trim(readLine(prompt + " (y/n): ")));
         if (answer == "y" || answer == "yes"){
             return true;
         } 
@@ -65,7 +65,7 @@ bool ConsoleUI::confirm(const std::string& prompt) {
     }
 }
 
-void ConsoleUI::showmenu() const {
+void ConsoleUI::showMenu() const {
     std::cout << "\n------------COLLEGE LOST AND FOUND PORTAL -------------------\n"
               << " 1. Report a LOST item          7. Suggested matches (all)\n"
               << " 2. Report a FOUND item         8. Return item / confirm claim\n"
@@ -77,10 +77,10 @@ void ConsoleUI::showmenu() const {
               << "---------------------------------------------------------------\n";
 }
 
-SearchFilter ConsoleUI::choosefilter() const {
+SearchFilter ConsoleUI::chooseFilter() const {
     SearchFilter filter;
     std::cout << "Show: 1) everything  2) lost only  3) found only  4) open lost  5) open found\n";
-    const int choice = readint("Choice: ", 1, 5);
+    const int choice = readInt("Choice: ", 1, 5);
     if (choice == 2 || choice == 4) { 
         filter.filterType = true; filter.type = ItemType::Lost; 
     }
@@ -93,7 +93,7 @@ SearchFilter ConsoleUI::choosefilter() const {
     return filter;
 }
 
-void ConsoleUI::showpaged(const std::vector<const Item*>& results, const std::string& title) const {
+void ConsoleUI::showPaged(const std::vector<const Item*>& results, const std::string& title) const {
     if (results.empty()) { std::cout << "No reports found.\n"; return; }
     const std::size_t pages = (results.size() + PAGE_SIZE - 1) / PAGE_SIZE;
     std::size_t page = 0;
@@ -105,7 +105,7 @@ void ConsoleUI::showpaged(const std::vector<const Item*>& results, const std::st
         if (pages == 1) {
             return;
         }
-        const std::string cmd = Utils::toLower(Utils::trim(readline("[n] next  [p] previous  [number] open report  [q] back: ")));
+        const std::string cmd = Utils::toLower(Utils::trim(readLine("[n] next  [p] previous  [number] open report  [q] back: ")));
         if (cmd == "q" || cmd.empty()) return;
         if (cmd == "n") { if (page + 1 < pages) ++page; else std::cout << "Already on the last page.\n"; }
         else if (cmd == "p") { if (page > 0) --page; else std::cout << "Already on the first page.\n"; }
@@ -117,7 +117,7 @@ void ConsoleUI::showpaged(const std::vector<const Item*>& results, const std::st
     }
 }
 
-void ConsoleUI::printmatches(const std::vector<MatchResult>& matches) const {
+void ConsoleUI::printMatches(const std::vector<MatchResult>& matches) const {
     for (std::size_t i = 0; i < matches.size(); ++i) {
          const Item* lost = manager.find(matches[i].lostId);
         const Item* found = manager.find(matches[i].foundId);
@@ -133,15 +133,15 @@ void ConsoleUI::printmatches(const std::vector<MatchResult>& matches) const {
     std::cout << "\nThese are suggestions only. Verify ownership before returning an item.\n";
 }
 
-void ConsoleUI::reportitem(ItemType type) {
+void ConsoleUI::reportItem(ItemType type) {
       const bool lost = (type == ItemType::Lost);
     std::cout << "\n--- Report a " << Item::typeToString(type) << " item ---  (type the details; Enter on date = today)\n";
-    const std::string name = readtext("Item name (e.g. Blue water bottle): ", SHORT_FIELD);
-    const std::string category = readtext("Category (e.g. Bottle, ID card, Bag, Phone): ", SHORT_FIELD);
-    const std::string description = readtext("Description (colour, brand, marks, contents): ", LONG_FIELD);
-    const std::string location = readtext(lost ? "Where was it lost? " : "Where was it found? ", SHORT_FIELD);
-    const std::string date = readdate(lost ? "Date lost [today]: " : "Date found [today]: ");
-    const std::string reporter = readtext(lost ? "Your name / roll number / phone: " : "Finder's name / phone (and where the item is kept): ", SHORT_FIELD);
+    const std::string name = readText("Item name (e.g. Blue water bottle): ", SHORT_FIELD);
+    const std::string category = readText("Category (e.g. Bottle, ID card, Bag, Phone): ", SHORT_FIELD);
+    const std::string description = readText("Description (colour, brand, marks, contents): ", LONG_FIELD);
+    const std::string location = readText(lost ? "Where was it lost? " : "Where was it found? ", SHORT_FIELD);
+    const std::string date = readDate(lost ? "Date lost [today]: " : "Date found [today]: ");
+    const std::string reporter = readText(lost ? "Your name / roll number / phone: " : "Finder's name / phone (and where the item is kept): ", SHORT_FIELD);
 
     const int d = manager.findDuplicate(type, name, category, location, date);
     
@@ -162,23 +162,23 @@ void ConsoleUI::reportitem(ItemType type) {
     
     if (!matches.empty()) {
         std::cout << "\nPossible matches already on file:";
-        printmatches(matches);
+        printMatches(matches);
     } else {
         std::cout << "No matching reports yet. New reports are checked against this one automatically.\n";
     }
 }
 
 void ConsoleUI::browse() { 
-    showpaged(manager.list(choosefilter()), "All reports"); 
+    showPaged(manager.list(chooseFilter()), "All reports"); 
 }
 
-void ConsoleUI::searchitems() {
-      const std::string query = readtext("Search words (all must appear in name/category/description/location): ", SHORT_FIELD);
-    showpaged(manager.search(query, choosefilter()), "Search results");
+void ConsoleUI::searchItems() {
+      const std::string query = readText("Search words (all must appear in name/category/description/location): ", SHORT_FIELD);
+    showPaged(manager.search(query, chooseFilter()), "Search results");
 }
 
-void ConsoleUI::viewitem() {
-    const int ID = readint("Report ID: ", 1, 999999999);
+void ConsoleUI::viewItem() {
+    const int ID = readInt("Report ID: ", 1, 999999999);
     const Item* item = manager.find(ID);
     
     if (item) {
@@ -188,8 +188,8 @@ void ConsoleUI::viewitem() {
        }
 }
 
-void ConsoleUI::showmatchesforitem() {
-    const int ID = readint("Report ID: ", 1, 999999999);
+void ConsoleUI::showMatchesForItem() {
+    const int ID = readInt("Report ID: ", 1, 999999999);
     const Item* item = manager.find(ID);
     
     if (!item) { std::cout << "No report with ID " << ID << ".\n"; return; }
@@ -198,10 +198,10 @@ void ConsoleUI::showmatchesforitem() {
     const std::vector<MatchResult> matches = manager.matchesFor(ID);
     
     if (matches.empty()) std::cout << "No match scores " << MatchingService::DEFAULT_MIN_SCORE << " or higher right now.\n";
-    else printmatches(matches);
+    else printMatches(matches);
 }
 
-void ConsoleUI::showallmatches() {
+void ConsoleUI::showAllMatches() {
     std::cout << "Searching for the best 20 suggestions...\n";
     bool truncated = false;
     const std::vector<MatchResult> m = manager.allMatches(MatchingService::DEFAULT_MIN_SCORE, 20, &truncated);
@@ -209,19 +209,19 @@ void ConsoleUI::showallmatches() {
     if (m.empty()) {
         std::cout << "No suggested matches right now.\n";
     }else{
-          printmatches(m);
+          printMatches(m);
     }
     if (truncated){
          std::cout << "(Only the 1000 most recent open lost reports were checked. Use option 6 for any specific report.)\n";
     }
         }
 
-void ConsoleUI::claimitem() {
+void ConsoleUI::claimItem() {
     std::cout << "\n1) Owner has a LOST report on file   2) Owner never filed a lost report\n";
-    const int m = readint("Choice: ", 1, 2);
+    const int m = readInt("Choice: ", 1, 2);
     int lostId = 0;
-    if (m == 1) lostId = readint("LOST report ID: ", 1, 999999999);
-    const int foundId = readint("FOUND report ID: ", 1, 999999999);
+    if (m == 1) lostId = readInt("LOST report ID: ", 1, 999999999);
+    const int foundId = readInt("FOUND report ID: ", 1, 999999999);
 
     const Item* found = manager.find(foundId);
     if (!found) { std::cout << "No report with ID " << foundId << ".\n"; return; }
@@ -238,8 +238,8 @@ void ConsoleUI::claimitem() {
                 !confirm("These reports look quite different. Continue anyway?")) { std::cout << "Cancelled.\n"; return; }
         }
     }
-    const std::string claimant = readtext("Name / roll number / phone of the person collecting the item: ", SHORT_FIELD);
-    const std::string verification = readtext("How was ownership verified (ID shown, describes hidden marks...): ", LONG_FIELD);
+    const std::string claimant = readText("Name / roll number / phone of the person collecting the item: ", SHORT_FIELD);
+    const std::string verification = readText("How was ownership verified (ID shown, describes hidden marks...): ", LONG_FIELD);
     if (!confirm("Record this handover?")) { std::cout << "Cancelled.\n"; return; }
 
     std::string error;
@@ -249,14 +249,14 @@ void ConsoleUI::claimitem() {
     else std::cout << "Not recorded: " << error << "\n";
 }
 
-void ConsoleUI::closereport() {
-    const int ID = readint("Report ID to close: ", 1, 999999999);
+void ConsoleUI::closeReport() {
+    const int ID = readInt("Report ID to close: ", 1, 999999999);
     const Item* item = manager.find(ID);
     if (!item) {
          std::cout << "No report with ID " << ID << ".\n"; return; 
         }
     item->display(true);
-    const std::string reason = readtext("Reason (e.g. owner no longer needs it, donated, duplicate): ", SHORT_FIELD);
+    const std::string reason = readText("Reason (e.g. owner no longer needs it, donated, duplicate): ", SHORT_FIELD);
     if (!confirm("Close this report?")) {
          std::cout << "Cancelled.\n"; return;
          }
@@ -266,8 +266,8 @@ void ConsoleUI::closereport() {
     } else std::cout << "Not closed: " << error << "\n";
 }
 
-void ConsoleUI::editreport() {
-    const int ID = readint("Report ID to edit: ", 1, 999999999);
+void ConsoleUI::editReport() {
+    const int ID = readInt("Report ID to edit: ", 1, 999999999);
     const Item* i = manager.find(ID);
     if (!i) {
          std::cout << "No report with ID " << ID << ".\n"; return; }
@@ -278,12 +278,12 @@ void ConsoleUI::editreport() {
 
     const Item current = *i; // copy: the manager's storage may change
     std::string T;
-    T = readtext("Name [" + current.getName() + "]: ", SHORT_FIELD, true);        const std::string name = T.empty() ? current.getName() : T;
-    T = readtext("Category [" + current.getCategory() + "]: ", SHORT_FIELD, true); const std::string category = T.empty() ? current.getCategory() : T;
-    T = readtext("Description [" + current.getDescription() + "]: ", LONG_FIELD, true); const std::string description = T.empty() ? current.getDescription() : T;
-    T = readtext("Location [" + current.getLocation() + "]: ", SHORT_FIELD, true); const std::string location = T.empty() ? current.getLocation() : T;
-    const std::string date = readdate("Date [" + current.getDate() + "]: ", current.getDate());
-    T = readtext("Contact [" + current.getReporter() + "]: ", SHORT_FIELD, true);  const std::string reporter = T.empty() ? current.getReporter() : T;
+    T = readText("Name [" + current.getName() + "]: ", SHORT_FIELD, true);        const std::string name = T.empty() ? current.getName() : T;
+    T = readText("Category [" + current.getCategory() + "]: ", SHORT_FIELD, true); const std::string category = T.empty() ? current.getCategory() : T;
+    T = readText("Description [" + current.getDescription() + "]: ", LONG_FIELD, true); const std::string description = T.empty() ? current.getDescription() : T;
+    T = readText("Location [" + current.getLocation() + "]: ", SHORT_FIELD, true); const std::string location = T.empty() ? current.getLocation() : T;
+    const std::string date = readDate("Date [" + current.getDate() + "]: ", current.getDate());
+    T = readText("Contact [" + current.getReporter() + "]: ", SHORT_FIELD, true);  const std::string reporter = T.empty() ? current.getReporter() : T;
 
     std::string error;
     if (manager.edit(ID, name, category, description, location, date, reporter, error)) {
@@ -293,7 +293,7 @@ void ConsoleUI::editreport() {
     }
 }
 
-void ConsoleUI::showstatistics() const {
+void ConsoleUI::showStatistics() const {
     const Statistics S = manager.statistics();
     std::cout << "\n--- Statistics ---\n"
               << "Total reports        : " << S.total << "\n"
@@ -309,8 +309,8 @@ void ConsoleUI::showstatistics() const {
     }
 }
 
-void ConsoleUI::exportdata() {
-    std::string path = Utils::sanitizeInput(readline("File name [lost_found_export.csv]: "));
+void ConsoleUI::exportData() {
+    std::string path = Utils::sanitizeInput(readLine("File name [lost_found_export.csv]: "));
     if (path.empty()){
           path = "lost_found_export.csv";
     } 
@@ -337,20 +337,20 @@ void ConsoleUI::run() {
 
     try {
         while (true) {
-            showmenu();
-            switch (readint("Enter your choice: ", 0, 12)) {
-                case 1:  reportitem(ItemType::Lost); break;
-                case 2:  reportitem(ItemType::Found); break;
+            showMenu();
+            switch (readInt("Enter your choice: ", 0, 12)) {
+                case 1:  reportItem(ItemType::Lost); break;
+                case 2:  reportItem(ItemType::Found); break;
                 case 3:  browse(); break;
-                case 4:  searchitems(); break;
-                case 5:  viewitem(); break;
-                case 6:  showmatchesforitem(); break;
-                case 7:  showallmatches(); break;
-                case 8:  claimitem(); break;
-                case 9:  closereport(); break;
-                case 10: editreport(); break;
-                case 11: showstatistics(); break;
-                case 12: exportdata(); break;
+                case 4:  searchItems(); break;
+                case 5:  viewItem(); break;
+                case 6:  showMatchesForItem(); break;
+                case 7:  showAllMatches(); break;
+                case 8:  claimItem(); break;
+                case 9:  closeReport(); break;
+                case 10: editReport(); break;
+                case 11: showStatistics(); break;
+                case 12: exportData(); break;
                 case 0:  std::cout << "All changes are already saved. Goodbye!\n"; return;
             }
         }

@@ -24,7 +24,7 @@ std::string csvQuote(const std::string& t) {
 } 
 
 ItemManager::ItemManager(const std::string& dataFile)   : repository(dataFile), nextId(1) {
-    itemrepository::LoadReport rep;
+    ItemRepository::LoadReport rep;
     items = repository.loadAll(rep);
     
     startup.loaded = items.size();
@@ -40,12 +40,12 @@ ItemManager::ItemManager(const std::string& dataFile)   : repository(dataFile), 
     nextId = high + 1;
 
     haystacks.resize(items.size());
-    for (std::size_t i = 0; i < items.size(); ++i) indexitem(i);
+    for (std::size_t i = 0; i < items.size(); ++i) indexItem(i);
 
     startup.repaired = reconcile();
 
     std::string error;
-    if (rep.legacyLines > 0 || itemrepository::shouldCompact(rep)) {
+    if (rep.legacyLines > 0 || ItemRepository::shouldCompact(rep)) {
         if (repository.compact(items, error)) 
         {
             startup.compacted = true;
@@ -57,23 +57,23 @@ ItemManager::ItemManager(const std::string& dataFile)   : repository(dataFile), 
     }
 }
 
-const ItemManager::startupinfo& ItemManager::getStartupInfo() const { 
+const ItemManager::StartupInfo& ItemManager::getStartupInfo() const { 
     return startup; 
  }
 std::size_t ItemManager::size() const { 
     return items.size();
     }
 
-std::string ItemManager::makehaystack(const Item& i) {
+std::string ItemManager::makeHaystack(const Item& i) {
     return Utils::toLower(i.getName() + " " + i.getCategory() + " " +
                               i.getDescription() + " " + i.getLocation());
 }
 
-void ItemManager::indexitem(std::size_t pos) {
+void ItemManager::indexItem(std::size_t pos) {
     const Item& i = items[pos];
     indexById[i.getId()] = pos;
     
-    haystacks[pos] =  makehaystack(i);
+    haystacks[pos] =  makeHaystack(i);
     matcher.add(i);
 }
 
@@ -98,7 +98,7 @@ std::size_t ItemManager::reconcile() {
              continue;
         }
         Item fixed = p;
-        fixed.setStatus(fixed.isLost() ?  Itemstatus::Closed : Itemstatus::Claimed);
+        fixed.setStatus(fixed.isLost() ?  ItemStatus::Closed : ItemStatus::Claimed);
          fixed.setLinkedId(  a.getId());
         fixed.setResolutionNote( a.getResolutionNote());
         f.push_back(fixed);
@@ -116,13 +116,13 @@ std::size_t ItemManager::reconcile() {
       for (std::size_t i = 0; i < f.size(); ++i) {
           const std::size_t pos = indexById[f[i].getId()];
           items[pos] = f[i];
-        indexitem(pos);
+        indexItem(pos);
     }
    
     return f.size();
 }
 
-int ItemManager::report(Itemtype t, const std::string& n, const std::string& cat,
+int ItemManager::report(ItemType t, const std::string& n, const std::string& cat,
                         const std::string& des, const std::string& l,
                         const std::string& date, const std::string& rep, std::string& error) {
     std::string isoDate;
@@ -148,18 +148,18 @@ int ItemManager::report(Itemtype t, const std::string& n, const std::string& cat
       items.push_back(item);
     haystacks.push_back(std::string());
     
-      indexitem(items.size() - 1);
+      indexItem(items.size() - 1);
     
     return nextId++;
 }
 
-int ItemManager::finduplicate(Itemtype t, const std::string& n, const std::string& cat,
+int ItemManager::findDuplicate(ItemType t, const std::string& n, const std::string& cat,
                                const std::string& l, const std::string& d) const {
     std::string isoDate;
     if (!Utils::parseDate(d, isoDate)){
         return 0;
     } 
-    const std::string n = Utils::toLower(n), c = Utils::toLower(cat), l = Utils::toLower(l);
+    const std::string normalizedName = Utils::toLower(n), c = Utils::toLower(cat), normalizedLocation = Utils::toLower(l);
     for (std::size_t i = items.size(); i-- > 0;) {
         
         const Item& it = items[i];
@@ -167,8 +167,8 @@ int ItemManager::finduplicate(Itemtype t, const std::string& n, const std::strin
         if (it.getType() != t || !it.isOpen() || it.getDate() != isoDate) {
             continue;
         }
-           if (Utils::toLower(it.getName()) == n && Utils::toLower(it.getCategory()) == c &&
-                Utils::toLower(it.getLocation()) == l){
+           if (Utils::toLower(it.getName()) == normalizedName && Utils::toLower(it.getCategory()) == c &&
+                Utils::toLower(it.getLocation()) == normalizedLocation){
                     return it.getId();
             } 
     }
@@ -181,7 +181,7 @@ const Item* ItemManager::find(int ID) const {
        return it == indexById.end() ? NULL : &items[it->second];
 }
 
-std::vector<const Item*> ItemManager::list(const searchfilter& filter) const {
+std::vector<const Item*> ItemManager::list(const SearchFilter& filter) const {
     std::vector<const Item*> result;
     for (std::size_t i = items.size(); i-- > 0;) {
         const Item& it = items[i];
@@ -193,7 +193,7 @@ std::vector<const Item*> ItemManager::list(const searchfilter& filter) const {
     return result;
 }
 
-std::vector<const Item*> ItemManager::search(const std::string& query, const searchfilter& filter) const {
+std::vector<const Item*> ItemManager::search(const std::string& query, const SearchFilter& filter) const {
     std::vector<std::string>   terms = Utils::tokenize(query);
     
     std::vector<const Item*>   result;
@@ -279,7 +279,7 @@ bool ItemManager::claim(int lostid, int foundid, const std::string& claimant,
 
     const std::string n = "Handed to: " + claimant + " | Verified by: " + verification;
     Item nF = *found;
-    nF.setStatus(Itemstatus::Claimed);
+    nF.setStatus(ItemStatus::Claimed);
     nF.setLinkedId(lostid);
     nF.setResolutionNote(n);
 
@@ -287,7 +287,7 @@ bool ItemManager::claim(int lostid, int foundid, const std::string& claimant,
     Item nL;
     if (lost) {
         nL = *lost;
-        nL.setStatus(Itemstatus::Closed);
+        nL.setStatus(ItemStatus::Closed);
         nL.setLinkedId(foundid);
         nL.setResolutionNote("Recovered via found report #" + Utils::toString(foundid) + ". " + n);
         batch.push_back(nL);
@@ -296,11 +296,11 @@ bool ItemManager::claim(int lostid, int foundid, const std::string& claimant,
 
     const std::size_t foundPos = indexById[foundid];
     items[foundPos] = nF;
-    indexitem(foundPos);
+    indexItem(foundPos);
     if (lost) {
         const std::size_t lostPos = indexById[lostid];
         items[lostPos] = nL;
-        indexitem(lostPos);
+        indexItem(lostPos);
     }
     return true;
 }
@@ -319,14 +319,14 @@ bool ItemManager::close(int id, const std::string& reason, std::string& error) {
 
     Item up = *item;
     
-    up.setStatus(Itemstatus::Closed);
+    up.setStatus(ItemStatus::Closed);
     up.setResolutionNote("Closed without match: " + reason);
     std::vector<Item> batch(1, up);
     if (!repository.append(batch, error)) return false;
 
     const std::size_t pos = indexById[id];
     items[pos] = up;
-    indexitem(pos);
+    indexItem(pos);
     return true;
 }
 
@@ -364,13 +364,13 @@ bool ItemManager::edit(int id, const std::string& n, const std::string& cat,
 
     const std::size_t pos = indexById[id];
     items[pos] = updated;
-    indexitem(pos);
+    indexItem(pos);
 
     return true;
 }
 
-struct statistics ItemManager::statistics() const {
-    struct statistics st;
+struct Statistics ItemManager::statistics() const {
+    struct Statistics st;
     std::map<std::string, std::size_t> categories;
     for (std::size_t i = 0; i < items.size(); ++i) {
         const Item& it = items[i];
@@ -379,11 +379,11 @@ struct statistics ItemManager::statistics() const {
         if (it.isLost()) {
             ++st.lost;
             if (it.isOpen()) ++st.openLost;
-            else if (it.getStatus() == Itemstatus::Closed) ++st.closedLost;
+            else if (it.getStatus() == ItemStatus::Closed) ++st.closedLost;
         } else {
             ++st.found;
             if (it.isOpen()) ++st.openFound;
-            else if (it.getStatus() == Itemstatus::Claimed) ++st.claimedFound;
+            else if (it.getStatus() == ItemStatus::Claimed) ++st.claimedFound;
             else ++st.closedOther;
         }
     }

@@ -3,14 +3,14 @@
 
 #include <string>
 
-enum class Itemtype { Lost, Found };
-enum class Itemstatus { Open, Claimed, Closed };
+enum class ItemType { Lost, Found };
+enum class ItemStatus { Open, Claimed, Closed };
 
 class Item {
 private:
     int ID;
-    Itemtype t;
-    Itemstatus s;
+    ItemType t;
+    ItemStatus s;
     std::string n;
      std::string co;
     std::string  des;
@@ -22,20 +22,20 @@ private:
     std::string resolutionNote; // who collected it / why it was closed
 public:
     Item();
-    Item(int id, Itemtype  type, const std::string&  name, const std::string& category,
+    Item(int id, ItemType  type, const std::string&  name, const std::string& category,
          const std::string& description, const  std::string&  location,
          const std::string&  date, const std::string& reporter,
          const std::string& createdAt);
 
-    Item(int id, Itemtype type, Itemstatus status, const std::string& name,
+    Item(int id, ItemType type, ItemStatus status, const std::string& name,
          const std::string& category,  const std::string& description,
          const std::string& location, const std::string& date,
          const std::string&  reporter, const std::string& createdAt,
          int linkedId, const std::string& resolutionNote);
 
     int getId() const;
-    Itemtype getType() const;
-    Itemstatus getStatus() const;
+    ItemType getType() const;
+    ItemStatus getStatus() const;
     const std::string& getName() const;
     const std::string&  getCategory() const;
     const std::string& getDescription() const;
@@ -49,7 +49,7 @@ public:
     bool isOpen() const;
     bool isLost() const;
 
-    void setStatus(Itemstatus newStatus);
+    void setStatus(ItemStatus newStatus);
     void setLinkedId(int partnerId);
     void   setResolutionNote(const std::string& note);
     void updateDetails(const std::string&   newName,   const std::string& newCategory,
@@ -58,10 +58,10 @@ public:
 
     void display(bool full   = false) const;
 
-    static std::string typeToString(Itemtype t);
-    static std::string statusToString(Itemstatus s);
-    static bool typeFromString(const std::string&   text, Itemtype& t);
-    static bool   statusFromString(const   std::string& text, Itemstatus& s);
+    static std::string typeToString(ItemType t);
+    static std::string statusToString(ItemStatus s);
+    static bool typeFromString(const std::string&   text, ItemType& t);
+    static bool   statusFromString(const   std::string& text, ItemStatus& s);
 };
 
 #endif

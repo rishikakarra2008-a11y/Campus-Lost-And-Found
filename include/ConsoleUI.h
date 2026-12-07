@@ -19,28 +19,28 @@ class ConsoleUI {
 private:
     ItemManager& manager;
 
-    static std::string readline(const std::string& prompt);
-    static std::string readtext(const std::string& prompt, std::size_t maxLength, bool allowEmpty = false);
-    static std::string readdate(const std::string& prompt, const std::string& currentIso = "");
-    static int readint(const std::string& prompt, int minimum, int maximum);
+    static std::string readLine(const std::string& prompt);
+    static std::string readText(const std::string& prompt, std::size_t maxLength, bool allowEmpty = false);
+    static std::string readDate(const std::string& prompt, const std::string& currentIso = "");
+    static int readInt(const std::string& prompt, int minimum, int maximum);
     static bool confirm(const std::string& prompt);
 
-    void showmenu() const;
-    void reportitem(ItemType type);
+    void showMenu() const;
+    void reportItem(ItemType type);
     void browse();
-    void searchitems();
-    void viewitem();
-    void showmatchesforitem();
-    void showallmatches();
-    void claimitem();
-    void closereport();
-    void editreport();
-    void showstatistics() const;
-    void exportdata();
+    void searchItems();
+    void viewItem();
+    void showMatchesForItem();
+    void showAllMatches();
+    void claimItem();
+    void closeReport();
+    void editReport();
+    void showStatistics() const;
+    void exportData();
 
-    void showpaged(const std::vector<const Item*>& results, const std::string& title) const;
-    void printmatches(const std::vector<MatchResult>& matches) const;
-    SearchFilter choosefilter() const;
+    void showPaged(const std::vector<const Item*>& results, const std::string& title) const;
+    void printMatches(const std::vector<MatchResult>& matches) const;
+    SearchFilter chooseFilter() const;
 
 public:
     explicit ConsoleUI(ItemManager& itemManager);

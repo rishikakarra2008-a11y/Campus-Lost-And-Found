@@ -21,14 +21,14 @@ std::string trim(const std::string& text) {
       return text.substr(first, last - first + 1);
 }
 
-std::string tostring(int value) {
+std::string toString(int value) {
     std::ostringstream out;
     out << value;
     
     return out.str();
 }
 
-std::string tolower(const   std::string& text) {
+std::string toLower(const   std::string& text) {
     std::string result = text;
     for  (std::size_t   i = 0; i < result.size(); ++i)
           if (result[i]   >= 'A' && result[i] <= 'Z') {
@@ -37,7 +37,7 @@ std::string tolower(const   std::string& text) {
     return   result;
 }
 
-std::string sanitizeinput(const std::string& text) {
+std::string sanitizeInput(const std::string& text) {
     std::string o;
     bool ps= true;
     for (std::size_t i = 0; i   < text.size(); ++i) {
@@ -73,7 +73,7 @@ std::vector<std::string> tokenize(const std::string& text) {
          return w;
 }
 
-std::string escapefield(const std::string& text) {
+std::string escapeField(const std::string& text) {
     std::string out;
     out.reserve(text.size());
     for (std::size_t i = 0; i < text.size(); ++i) {
@@ -89,7 +89,7 @@ std::string escapefield(const std::string& text) {
     return out;
 }
 
-std::string unescapefield(const std::string& text) {
+std::string unescapeField(const std::string& text) {
     std::string o;
     o.reserve(text.size());
     for (std::size_t i = 0; i < text.size(); ++i) {

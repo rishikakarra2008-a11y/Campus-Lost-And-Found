@@ -11,29 +11,29 @@
 #include <utility>
 #include <vector>
 
-struct searchfilter {
+struct SearchFilter {
     bool filterType;
-    Itemtype type;
+    ItemType type;
     bool openOnly;
-    searchfilter() : filterType(false), type(Itemtype::Lost), openOnly(false) {}
+    SearchFilter() : filterType(false), type(ItemType::Lost), openOnly(false) {}
 };
 
-struct statistics {
+struct Statistics {
     std::size_t total, lost, found, openLost, openFound, claimedFound, closedLost, closedOther;
     double recoveryRatePercent; 
 
     std::vector<std::pair<std::string, std::size_t> > topCategories;
-    statistics() : total(0), lost(0), found(0), openLost(0), openFound(0), claimedFound(0),
+    Statistics() : total(0), lost(0), found(0), openLost(0), openFound(0), claimedFound(0),
                    closedLost(0), closedOther(0), recoveryRatePercent(0.0) {}
 };
 
 class ItemManager {
 public:
-    struct startupinfo {
+    struct StartupInfo {
         std::size_t loaded, rejected, imported, repaired;
         bool compacted;
         std::string warning;
-        startupinfo() : loaded(0), rejected(0), imported(0), repaired(0), compacted(false) {}
+        StartupInfo() : loaded(0), rejected(0), imported(0), repaired(0), compacted(false) {}
     };
 
 private:
@@ -43,28 +43,28 @@ private:
     std::vector<std::string> haystacks;          
     std::unordered_map<int, std::size_t> indexById;
     int nextId;
-    startupinfo startup;
+    StartupInfo startup;
 
-    static std::string makehaystack(const Item& i);
-    void indexitem(std::size_t pos);
+    static std::string makeHaystack(const Item& i);
+    void indexItem(std::size_t pos);
     std::size_t reconcile();
 
 public:
     explicit ItemManager(const std::string& datafile);
 
-    const startupinfo& getStartupInfo() const;
+    const StartupInfo& getStartupInfo() const;
     std::size_t size() const;
 
-    int report(Itemtype t, const std::string& n, const std::string& cat,
+    int report(ItemType t, const std::string& n, const std::string& cat,
                const std::string& des, const std::string& l,
                const std::string& da, const std::string& r, std::string& e);
 
-    int finduplicate(Itemtype t, const std::string& n, const std::string& cat,
+    int findDuplicate(ItemType t, const std::string& n, const std::string& cat,
                       const std::string& l, const std::string& da) const;
 
     const Item* find(int id) const;
-    std::vector<const Item*> list(const searchfilter& filter) const;               
-    std::vector<const Item*> search(const std::string& query, const searchfilter& filter) const;
+    std::vector<const Item*> list(const SearchFilter& filter) const;               
+    std::vector<const Item*> search(const std::string& query, const SearchFilter& filter) const;
 
     std::vector<MatchResult> matchesFor(int id, double   minScore =  MatchingService::DEFAULT_MIN_SCORE,
                                         std::size_t limit = 10) const;
@@ -79,7 +79,7 @@ public:
               const std::string& des, const std::string& l,
               const std::string& da, const std::string& r, std::string& e);
 
-    struct statistics statistics() const;
+    struct Statistics statistics() const;
     bool exportCsv(const std::string& p, std::string& e) const;
     bool compactNow(std::string& e);
 };

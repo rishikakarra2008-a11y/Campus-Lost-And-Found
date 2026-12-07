@@ -4,17 +4,17 @@
 #include <iostream>
 
 Item::Item()
-    : ID(0), t(Itemtype::Lost), s(Itemstatus::Open), linkedId(0) {}
+    : ID(0), t(ItemType::Lost), s(ItemStatus::Open), linkedId(0) {}
 
-Item::Item(int itemId, Itemtype itemType, const std::string& itemName,
+Item::Item(int itemId, ItemType itemType, const std::string& itemName,
            const std::string& itemCategory, const std::string& itemDescription,
            const std::string& itemLocation, const std::string& itemDate,
            const std::string& itemReporter, const std::string& created)
-    : ID(itemId), t(itemType), s(Itemstatus::Open), n(itemName),
+    : ID(itemId), t(itemType), s(ItemStatus::Open), n(itemName),
       co(itemCategory), d(itemDescription), l(itemLocation),
       des(itemDate), r(itemReporter), cr(created), linkedId(0) {}
 
-Item::Item(int itemId, Itemtype itemType, Itemstatus itemStatus, const std::string& itemName,
+Item::Item(int itemId, ItemType itemType, ItemStatus itemStatus, const std::string& itemName,
            const std::string& itemCategory, const std::string& itemDescription,
            const std::string& itemLocation, const std::string& itemDate,
            const std::string& itemReporter, const std::string& created,
@@ -25,8 +25,8 @@ Item::Item(int itemId, Itemtype itemType, Itemstatus itemStatus, const std::stri
       resolutionNote(note) {}
 
 int Item::getId() const { return ID; }
-Itemtype Item::getType() const { return t; }
-Itemstatus Item::getStatus() const { return s; }
+ItemType Item::getType() const { return t; }
+ItemStatus Item::getStatus() const { return s; }
 const std::string& Item::getName() const { return n; }
 const std::string& Item::getCategory() const { return co; }
 const std::string& Item::getDescription() const { return d; }
@@ -38,10 +38,10 @@ const std::string& Item::getCreatedAt() const { return cr; }
 int Item::getLinkedId() const { return linkedId; }
 const std::string& Item::getResolutionNote() const { return resolutionNote; }
 
-bool Item::isOpen() const { return s == Itemstatus::Open; }
-bool Item::isLost() const { return t == Itemtype::Lost; }
+bool Item::isOpen() const { return s == ItemStatus::Open; }
+bool Item::isLost() const { return t == ItemType::Lost; }
 
-void Item::setStatus(Itemstatus newStatus) {
+void Item::setStatus(ItemStatus newStatus) {
         s = newStatus; 
     }
 void Item::setLinkedId(int partnerId) { 
@@ -75,7 +75,7 @@ void Item::display(bool full) const {
               << "Name:        " << n << "\n"
               << "Category:    " << co << "\n"
               << "Description: " << d << "\n"
-              << (t == Itemtype::Lost ? "Lost at:     " : "Found at:    ") << l << "\n"
+              << (t == ItemType::Lost ? "Lost at:     " : "Found at:    ") << l << "\n"
               << "Date:        " << d << "\n"
               << "Reported by: " << r << "\n"
               << "Entered on:  " << co << "\n";
@@ -84,34 +84,34 @@ void Item::display(bool full) const {
     std::cout << "---------------------------------------------\n";
 }
 
-std::string Item::typeToString(Itemtype t) { return t == Itemtype::Lost ? "LOST" : "FOUND"; }
+std::string Item::typeToString(ItemType t) { return t == ItemType::Lost ? "LOST" : "FOUND"; }
 
-std::string Item::statusToString(Itemstatus s) {
+std::string Item::statusToString(ItemStatus s) {
     switch (s) {
-        case Itemstatus::Open:    return "OPEN";
+        case ItemStatus::Open:    return "OPEN";
         
-          case Itemstatus::Claimed: return "CLAIMED";
+          case ItemStatus::Claimed: return "CLAIMED";
         default:                  return "CLOSED";
     }
 }
 
-bool Item::typeFromString(const std::string& text, Itemtype& t) {
+bool Item::typeFromString(const std::string& text, ItemType& t) {
     const std::string s = Utils::toLower(text);
-    if (s == "lost")  { t = Itemtype::Lost;  return true; }
-    if (s == "found") { t = Itemtype::Found; return true; }
+    if (s == "lost")  { t = ItemType::Lost;  return true; }
+    if (s == "found") { t = ItemType::Found; return true; }
     return false;
 }
 
-bool Item::statusFromString(const std::string& text, Itemstatus& s) {
+bool Item::statusFromString(const std::string& text, ItemStatus& s) {
     const std::string V = Utils::toLower(text);
     if (V == "open")    {
-          s = Itemstatus::Open;    return true;
+          s = ItemStatus::Open;    return true;
          }
     if (V == "claimed") { 
-        s = Itemstatus::Claimed; return true;
+        s = ItemStatus::Claimed; return true;
      }
     if (V == "closed")  { 
-        s = Itemstatus::Closed;  return true;
+        s = ItemStatus::Closed;  return true;
      }
     
      return false;
